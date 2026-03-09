@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HNS+ | Сбеги от монстра!</title>
+
+<style>
+:root{
+  --accent: #66e0a3;
+  --bg-1: #0b1220;
+  --bg-2: #071021;
+  --glass: rgba(255,255,255,0.06);
+
+  /* sizes: ранее были 1.5×, теперь дополнительно +10% -> итог ~1.65× оригинала */
+  --logo-size: 145px;         /* 132px * 1.10 ≈ 145px */
+  --logo-font-size: 33px;     /* 30px * 1.10 = 33px */
+  --title-font-size: 36px;    /* 33px * 1.10 ≈ 36px */
+  --subtitle-font-size: 22px; /* 20px * 1.10 = 22px */
+  --info-font-size: 22px;     /* 20px * 1.10 = 22px */
+  --links-gap: 6px;           /* раньше 8px, уменьшено на 20% -> 6.4 -> 6px */
+  --h3-bottom: 6px;          /* раньше 8px -> 6px */
+}
+
+/* global reset */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Arial,Helvetica,sans-serif;color:#fff}
+body{
+  background: radial-gradient(800px 400px at 10% 20%, rgba(102,224,163,0.06), transparent),
+              linear-gradient(180deg,var(--bg-1),var(--bg-2));
+  display:flex;align-items:center;justify-content:center;padding:24px
+}
+
+/* main container */
+.container{
+  width:min(1100px,96%);background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius:14px;padding:20px;box-shadow:0 6px 30px rgba(0,0,0,0.6);backdrop-filter: blur(6px);
+  display:grid;grid-template-columns: 1fr 360px;gap:20px;align-items:center
+}
+
+/* header area */
+.header{
+  display:flex;gap:20px;align-items:center
+}
+
+/* logo box (scaled) */
+.logo{
+  width:var(--logo-size);
+  height:var(--logo-size);
+  border-radius:12px;
+  background:#000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  font-size:var(--logo-font-size);
+  color:#fff;
+  box-shadow:0 4px 18px rgba(0,0,0,0.45);
+  flex-shrink:0;
+}
+.logo img{
+  width:var(--logo-size);
+  height:var(--logo-size);
+  border-radius:12px;
+  object-fit:contain;
+  display:block;
+}
+
+/* title + subtitle */
+.title{font-size:var(--title-font-size);margin:0}
+.subtitle{margin:6px 0 0;color:#bcd6d9;font-size:var(--subtitle-font-size)}
+.server-info{margin-top:12px;color:#cbe8da;font-size:var(--info-font-size)}
+
+/* map card */
+.center-block{padding:6px 0}
+.map-card{background:var(--glass);border-radius:8px;padding:14px;margin-top:12px}
+.map-name{font-size:18px;margin:0}
+.mode{font-size:13px;color:#b8d9c8;margin-top:4px}
+.progress-wrap{margin-top:16px}
+.progress{
+  width:100%;height:14px;background:rgba(255,255,255,0.06);border-radius:999px;overflow:hidden;position:relative
+}
+.progress > i{position:absolute;left:0;top:0;bottom:0;width:0%;background:linear-gradient(90deg,var(--accent),#33c9a8);transition:width 350ms ease}
+.progress-text{font-size:12px;color:#c6e9d9;margin-top:8px}
+.right-column{padding:12px;background:linear-gradient(180deg, rgba(255,255,255,0.018), rgba(255,255,255,0.01));border-radius:10px}
+.section{margin-bottom:12px}
+.section h3{margin:0 0 var(--h3-bottom) 0;font-size:14px}
+.rules{font-size:13px;line-height:1.45;color:#cfeee0}
+.admins{font-size:13px;color:#cfeee0}
+.btn{display:inline-block;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.03);cursor:pointer;font-weight:600}
+.small{font-size:12px;padding:6px 8px}
+.footer{margin-top:8px;font-size:12px;color:#a6c9bd}
+.audio-controls{display:flex;gap:8px;align-items:center}
+.toggle{cursor:pointer}
+
+/* links column spacing adjusted */
+.links-column{display:flex;flex-direction:column;gap:var(--links-gap);}
+
+/* Responsive */
+@media (max-width:980px){
+  .container{grid-template-columns:1fr}
+  .right-column{order:2}
+}
+
+/* subtle animated background */
+.animated-bg{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0.06}
+</style>
+</head>
+<body>
+
+<!--
+  Настраиваемые тексты (измените здесь — автоматически применится в шапке)
+-->
+<script>
+  const UI_TEXT = {
+    pageTitle: "HNS+ | Сбеги от монстра!", // <title>
+    headerTitleFallback: "HNS+ | Сбеги от монстра!", // заголовок до получения GameDetails
+    modeLine: "Режим: HNS+", // используется в шапке, но НЕ будет дублироваться перед игроками
+    serverInfo: "Подключение к серверу - ожидайте завершения загрузки модов и карт."
+  };
+
+  document.documentElement.addEventListener('DOMContentLoaded', () => {
+    try { document.title = UI_TEXT.pageTitle; } catch(e) {}
+  });
+</script>
+
+<div class="container">
+  <div>
+    <div class="header">
+      <div class="logo" title="Логотип HNS+">
+        <!-- логотип: если картинка не загрузится — покажем текст той же величины -->
+        <img id="logo-img" src="https://i.imgur.com/DGl4f3D.jpeg" alt="HNS+ Logo"
+             onerror="this.style.display='none'; const parent=this.parentNode; parent.insertAdjacentHTML('beforeend','<span style=\\'font-weight:700;color:#e6eef6;font-size:var(--logo-font-size);\\'>HNS+</span>');">
+      </div>
+
+      <div>
+        <!-- заголовок -->
+        <h1 class="title" id="header-title">HNS+ | Сбеги от монстра!</h1>
+        <div class="subtitle" id="header-mode">Режим: HNS+</div>
+        <div class="server-info" id="header-info">Подключение к серверу - ожидайте завершения загрузки модов и карт.</div>
+      </div>
+    </div>
+
+    <div class="center-block">
+      <div class="map-card">
+        <p class="map-name">Карта: <span id="map">—</span></p>
+        <!-- УБРАЛИ "Режим: HNS+" перед игроками -->
+        <p class="mode">Игроки: <span id="players">0</span>/<span id="maxplayers">0</span></p>
+
+        <div class="progress-wrap">
+          <div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
+          <div class="progress-text" id="progress-text">Ожидание загрузки файлов...</div>
+        </div>
+
+      </div>
+
+      <div style="margin-top:12px;color:#9ecdb6;font-size:13px">
+        <span style="opacity:0.9">Загружено: </span><span id="filesLoaded">0</span>/<span id="filesTotal">0</span>
+      </div>
+
+    </div>
+  </div>
+
+  <aside class="right-column">
+    <div class="section">
+      <h3>Правила сервера</h3>
+      <div class="rules" id="rules">
+        <strong>Запрещено:</strong>
+        <div>- Использовать баги карты.</div>
+        <div>- Подсказывать местоположение игроков.</div>
+        <div>- Использовать читы или сторонние преимущества.</div>
+        <div>- Неадекватное поведение.</div>
+        <div>- Деструктивные действия в отношении сервера.</div>
+        <div>- Любая реклама.</div>
+        <br>
+        Если кто-то нарушил правила, вы можете кикнуть игрока с помощью команды <code>!votekick (имя)</code> в чате или подать жалобу на нашем сервере Discord.
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Полезные ссылки (нажми)</h3>
+      <div class="links-column">
+        <a id="discord-link" href="https://discord.gg/lut1iy" target="_blank" class="btn small" style="background:transparent;border:0;color:var(--accent);font-weight:700;text-decoration:none;">НАШ DISCORD</a>
+        <a id="boosty-link" href="https://boosty.to/lut1iy" target="_blank" class="btn small" style="background:transparent;border:0;color:var(--accent);font-weight:700;text-decoration:none;">ПОДДЕРЖАТЬ РАЗВИТИЕ РЕЖИМА</a>
+      </div>
+    </div>
+
+  </aside>
+  <div class="animated-bg" aria-hidden="true"></div>
+</div>
+
+<script>
+// --- GMod hooks that the engine calls while loading ---
+
+let filesTotal = 0; let filesLoaded = 0;
+const bar = document.getElementById('progress-bar');
+const filesTotalEl = document.getElementById('filesTotal');
+const filesLoadedEl = document.getElementById('filesLoaded');
+const progressText = document.getElementById('progress-text');
+const mapEl = document.getElementById('map');
+const playersEl = document.getElementById('players');
+const maxplayersEl = document.getElementById('maxplayers');
+
+const headerTitleEl = document.getElementById('header-title');
+const headerModeEl = document.getElementById('header-mode');
+const headerInfoEl = document.getElementById('header-info');
+
+// Apply UI_TEXT fallback values set earlier
+(function applyInitialHeaderText(){
+  try {
+    headerTitleEl.textContent = (typeof UI_TEXT !== 'undefined' && UI_TEXT.headerTitleFallback) ? UI_TEXT.headerTitleFallback : headerTitleEl.textContent;
+    headerModeEl.textContent = (typeof UI_TEXT !== 'undefined' && UI_TEXT.modeLine) ? UI_TEXT.modeLine : headerModeEl.textContent;
+    headerInfoEl.textContent = (typeof UI_TEXT !== 'undefined' && UI_TEXT.serverInfo) ? UI_TEXT.serverInfo : headerInfoEl.textContent;
+  } catch(e){}
+})();
+
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function updateBar(){
+  const pct = filesTotal === 0 ? 0 : Math.round( (filesLoaded / filesTotal) * 100 );
+  bar.style.width = pct + '%';
+  filesTotalEl.textContent = filesTotal;
+  filesLoadedEl.textContent = filesLoaded;
+  progressText.textContent = pct === 100 ? 'Загрузка завершена — подключение...' : `Загрузка файлов: ${pct}%`;
+}
+
+// Called by GMod to pass server details
+function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode) {
+  if(servername && servername.length){
+    headerTitleEl.textContent = servername + ' | HNS+';
+    try { document.title = servername + ' | HNS+'; } catch(e){}
+  }
+  mapEl.textContent = mapname || '—';
+  // players will be updated via other hooks if engine provides them
+  playersEl.textContent = '0';
+  maxplayersEl.textContent = maxplayers || '0';
+}
+
+// Called by engine to notify files needed/total
+function SetFilesNeeded(needed) {
+  filesTotal = Number(needed) || 0;
+  filesLoaded = 0;
+  updateBar();
+}
+
+// Called when each file starts downloading
+function DownloadingFile(fileName) {
+  filesLoaded = clamp(filesLoaded + 1, 0, filesTotal);
+  updateBar();
+}
+
+function SetFilesTotal(total) { filesTotal = Number(total) || filesTotal; updateBar(); }
+
+// Fallback animation: if no files are reported, slowly animate progress to 70% to give feedback
+let fallbackActive = false;
+setTimeout(()=>{
+  if(filesTotal === 0){
+    fallbackActive = true;
+    let fake = 0;
+    const t = setInterval(()=>{
+      if(!fallbackActive) { clearInterval(t); return; }
+      fake += Math.random()*5 + 2;
+      bar.style.width = Math.min(70, fake) + '%';
+      progressText.textContent = 'Подготовка к загрузке... ' + Math.round(Math.min(70,fake)) + '%';
+      if(fake >= 70) clearInterval(t);
+    }, 600);
+  }
+}, 1200);
+
+// Expose debug helper (useful when testing in browser)
+window.__debugSet = function(needed,loaded,map,maxp){ SetFilesNeeded(needed); filesLoaded = loaded || filesLoaded; mapEl.textContent = map||mapEl.textContent; maxplayersEl.textContent = maxp||maxplayersEl.textContent; updateBar(); }
+
+</script>
+</body>
+</html>
